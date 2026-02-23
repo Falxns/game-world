@@ -1,6 +1,6 @@
 import "./App.css";
 import React, { useState } from "react";
-import { BrowserRouter as Router, Switch, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Footer from "./components/Footer/footer";
 import Header from "./components/Header/header";
 import Home from "./pages/Home/home";
@@ -9,7 +9,7 @@ import Game from "./pages/Game/game";
 import Login from "./pages/Login/login";
 import Registration from "./pages/Registration/registration";
 import { userContext } from "./context/user.context";
-import Admin from "./pages/Admin/admin";
+import Admin from "./pages/Admin/Admin";
 
 function App() {
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")));
@@ -19,26 +19,14 @@ function App() {
       <Router>
         <div className="content">
           <Header />
-          <Switch>
-            <Route path="/admin">
-              <Admin />
-            </Route>
-            <Route path="/registration">
-              <Registration />
-            </Route>
-            <Route path="/login">
-              <Login />
-            </Route>
-            <Route path="/addgame">
-              <AddGame />
-            </Route>
-            <Route path={"/games/:gameId"}>
-              <Game />
-            </Route>
-            <Route path="/">
-              <Home />
-            </Route>
-          </Switch>
+          <Routes>
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/registration" element={<Registration />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/addgame" element={<AddGame />} />
+            <Route path="/games/:gameId" element={<Game />} />
+            <Route path="/" element={<Home />} />
+          </Routes>
         </div>
         <Footer />
       </Router>

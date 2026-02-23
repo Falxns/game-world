@@ -1,14 +1,18 @@
 const jwt = require("jsonwebtoken");
 
-module.exports = function login(req, res, next) {
+const JWT_SECRET = process.env.JWT_SECRET || "change-this-secret-in-production";
+
+module.exports = function auth(req, res, next) {
   const token = req.header("x-auth-token");
-  if (!token) res.status(401).send();
+  if (!token) {
+    return res.status(401).json({ error: "Access denied. No token provided." });
+  }
 
   try {
-    const decoded = jwt.verify(token, "aghkshdjfdgfklyeru42fdg");
+    const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded;
     next();
   } catch (e) {
-    res.status(401).send();
+    res.status(401).json({ error: "Invalid token." });
   }
 };
