@@ -1,9 +1,10 @@
 import "./game.css";
 import React, { useContext, useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useParams } from "react-router-dom";
 import arrowIcon from "../../assets/icons/double-arrow.svg";
 import { io } from "socket.io-client";
 import { userContext } from "../../context/user.context";
+import { API_URL, WS_URL } from "../../config";
 
 const Game = () => {
   const { gameId } = useParams();
@@ -21,7 +22,7 @@ const Game = () => {
   }
 
   useEffect(() => {
-    fetch("http://localhost:3000/games/" + gameId)
+    fetch(`${API_URL}/games/${gameId}`)
       .then((res) => {
         res.json().then((game) => {
           setGameData(game);
@@ -32,7 +33,7 @@ const Game = () => {
   }, [gameId]);
 
   useEffect(() => {
-    const socket = io("ws://localhost:3000");
+    const socket = io(WS_URL);
     socket.on("connect_error", (m) => {
       console.log("error", m);
     });

@@ -1,12 +1,12 @@
 import "./header.css";
 import React, { useContext } from "react";
-import { Link, Redirect } from "react-router-dom";
+import { Link } from "react-router-dom";
 import homeIcon from "../../assets/icons/home.svg";
 import plusIcon from "../../assets/icons/plus.svg";
 import { userContext } from "../../context/user.context";
 import adminIcon from "../../assets/icons/admin.svg";
 
-const Header = () => {
+function Header() {
   const { user, setUser } = useContext(userContext);
 
   const handleLogout = () => {
@@ -59,9 +59,8 @@ const Header = () => {
       <div className="header__div">{pages}</div>
       <h3 className="header__title">Game World</h3>
       <div className="header__div">{actions}</div>
-      {user ? "" : <Redirect to="/" />}
     </header>
   );
-};
+}
 
 export default Header;

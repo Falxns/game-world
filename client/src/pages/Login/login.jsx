@@ -1,27 +1,22 @@
-import React, { Component } from "react";
-import { Redirect } from "react-router";
+import React, { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import { userContext } from "../../context/user.context";
+import { API_URL } from "../../config";
 import "./login.css";
 
-class Login extends Component {
-  state = { email: "", password: "", isRedirected: false };
+function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  
+  const { setUser } = useContext(userContext);
+  const navigate = useNavigate();
 
-  handleEmailChange = (e) => {
-    this.setState({ email: e.target.value });
-  };
-
-  handlePasswordChange = (e) => {
-    this.setState({ password: e.target.value });
-  };
-
-  handleButtonClick = () => {
-    const { setUser } = this.context;
-
+  const handleButtonClick = () => {
     const fd = new FormData();
-    fd.append("email", this.state.email);
-    fd.append("password", this.state.password);
+    fd.append("email", email);
+    fd.append("password", password);
 
-    fetch("http://localhost:3000/login", {
+    fetch(`${API_URL}/login`, {
       method: "POST",
       body: fd,
     })
@@ -33,56 +28,45 @@ class Login extends Component {
             const user = { data, jwt: token };
             setUser(user);
             localStorage.setItem("user", JSON.stringify(user));
-            this.setState({ isRedirected: true });
+            navigate("/");
           })
           .catch(() => alert("Wrong email or password!"));
       })
       .catch((err) => console.log(err));
   };
 
-  redirectToHome = () => {
-    if (this.state.isRedirected) return <Redirect to={"/"} />;
-  };
+  document.title = "Login";
 
-  render() {
-    document.title = "Login";
-    return (
-      <>
-        <h1 className="login__header">Login</h1>
-        <div className="login__container">
-          <label className="container__label" htmlFor="email">
-            Email:
-          </label>
-          <input
-            className="container__input"
-            type="email"
-            id="email"
-            value={this.state.email}
-            onChange={this.handleEmailChange}
-          />
-          <label className="container__label" htmlFor="password">
-            Password:
-          </label>
-          <input
-            className="container__input"
-            type="password"
-            id="password"
-            value={this.state.password}
-            onChange={this.handlePasswordChange}
-          />
-          <button
-            className="container__button"
-            onClick={this.handleButtonClick}
-          >
-            Sign in
-          </button>
-        </div>
-        {this.redirectToHome()}
-      </>
-    );
-  }
+  return (
+    <>
+      <h1 className="login__header">Login</h1>
+      <div className="login__container">
+        <label className="container__label" htmlFor="email">
+          Email:
+        </label>
+        <input
+          className="container__input"
+          type="email"
+          id="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <label className="container__label" htmlFor="password">
+          Password:
+        </label>
+        <input
+          className="container__input"
+          type="password"
+          id="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button className="container__button" onClick={handleButtonClick}>
+          Sign in
+        </button>
+      </div>
+    </>
+  );
 }
-
-Login.contextType = userContext;
 
 export default Login;

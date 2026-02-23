@@ -1,2 +1,7 @@
 node_modules
 public/images/games
+
+# Environment variables
+.env
+.env.local
+.env.*.local

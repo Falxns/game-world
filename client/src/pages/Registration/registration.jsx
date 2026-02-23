@@ -1,161 +1,123 @@
-import React, { Component } from "react";
-import { Redirect } from "react-router";
+import React, { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import { userContext } from "../../context/user.context";
+import { API_URL } from "../../config";
 import "./registration.css";
 
-class Registration extends Component {
-  state = {
-    nickname: "",
-    email: "",
-    password: "",
-    adminChecked: false,
-    adminPassword: "",
-    isRedirected: false,
+function Registration() {
+  const [nickname, setNickname] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [adminChecked, setAdminChecked] = useState(false);
+  const [adminPassword, setAdminPassword] = useState("");
+  
+  const { setUser } = useContext(userContext);
+  const navigate = useNavigate();
+
+  const handleIsAdminChange = (e) => {
+    setAdminChecked(e.target.checked);
   };
 
-  handleNicknameChange = (e) => {
-    this.setState({ nickname: e.target.value });
-  };
-
-  handleEmailChange = (e) => {
-    this.setState({ email: e.target.value });
-  };
-
-  handlePasswordChange = (e) => {
-    this.setState({ password: e.target.value });
-  };
-
-  handleIsAdminChange = (e) => {
-    const inputAdminPassword = document.querySelector("#adminPassword");
-    const labelAdminPassword = document.querySelector("#labelForAdminPassword");
-    if (e.target.checked) {
-      inputAdminPassword.classList.remove("container__input_hidden");
-      labelAdminPassword.classList.remove("container__label_hidden");
-    } else {
-      inputAdminPassword.classList.add("container__input_hidden");
-      labelAdminPassword.classList.add("container__label_hidden");
-    }
-    this.setState({ adminChecked: e.target.checked });
-  };
-
-  handleAdminPasswordChange = (e) => {
-    this.setState({ adminPassword: e.target.value });
-  };
-
-  handleButtonClick = () => {
-    const { setUser } = this.context;
-
+  const handleButtonClick = () => {
     const fd = new FormData();
-    fd.append("nickname", this.state.nickname);
-    fd.append("email", this.state.email);
-    fd.append("password", this.state.password);
+    fd.append("nickname", nickname);
+    fd.append("email", email);
+    fd.append("password", password);
 
-    if (this.state.adminChecked) {
-      if (this.state.adminPassword === "verystrongpassword") {
-        fd.append("isAdmin", true);
-      } else {
-        alert("Wrong admin password!");
-        return;
-      }
+    if (adminChecked) {
+      fd.append("isAdmin", true);
+      fd.append("adminPassword", adminPassword);
     } else {
       fd.append("isAdmin", false);
     }
 
-    fetch("http://localhost:3000/registration", {
+    fetch(`${API_URL}/registration`, {
       method: "POST",
       body: fd,
     })
       .then((res) => {
+        if (!res.ok) {
+          return res.json().then(data => {
+            alert(data.error || "Registration failed");
+            throw new Error(data.error);
+          });
+        }
         const token = res.headers.get("x-auth-token");
-        res
-          .json()
-          .then((data) => {
-            const user = { data, jwt: token };
-            setUser(user);
-            localStorage.setItem("user", JSON.stringify(user));
-            this.setState({ isRedirected: true });
-          })
-          .catch((err) => console.log(err));
+        return res.json().then((data) => {
+          const user = { data, jwt: token };
+          setUser(user);
+          localStorage.setItem("user", JSON.stringify(user));
+          navigate("/");
+        });
       })
       .catch((err) => console.log(err));
   };
 
-  redirectToHome = () => {
-    if (this.state.isRedirected) return <Redirect to={"/"} />;
-  };
+  document.title = "Sign up";
 
-  render() {
-    document.title = "Sign up";
-    return (
-      <>
-        <h1 className="registration__header">Registration</h1>
-        <div className="registration__container">
-          <label className="container__label" htmlFor="nickname">
-            Nickname:
-          </label>
-          <input
-            className="container__input"
-            type="text"
-            id="nickname"
-            value={this.state.nickname}
-            onChange={this.handleNicknameChange}
-          />
-          <label className="container__label" htmlFor="email">
-            Email:
-          </label>
-          <input
-            className="container__input"
-            type="email"
-            id="email"
-            value={this.state.email}
-            onChange={this.handleEmailChange}
-          />
-          <label className="container__label" htmlFor="password">
-            Password:
-          </label>
-          <input
-            className="container__input"
-            type="password"
-            id="password"
-            value={this.state.password}
-            onChange={this.handlePasswordChange}
-          />
-          <label className="container__label" htmlFor="isAdmin">
-            Admin?
-          </label>
-          <input
-            className="container__checkbox"
-            type="checkbox"
-            id="isAdmin"
-            onChange={this.handleIsAdminChange}
-          />
-          <label
-            className="container__label container__label_hidden"
-            id="labelForAdminPassword"
-            htmlFor="adminPassword"
-          >
-            Admin password
-          </label>
-          <input
-            className="container__input container__input_hidden"
-            type="password"
-            id="adminPassword"
-            value={this.state.adminPassword}
-            onChange={this.handleAdminPasswordChange}
-          />
-          <button
-            className="container__button"
-            onClick={this.handleButtonClick}
-          >
-            Submit
-          </button>
-        </div>
-        {this.redirectToHome()}
-      </>
-    );
-  }
+  return (
+    <>
+      <h1 className="registration__header">Registration</h1>
+      <div className="registration__container">
+        <label className="container__label" htmlFor="nickname">
+          Nickname:
+        </label>
+        <input
+          className="container__input"
+          type="text"
+          id="nickname"
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value)}
+        />
+        <label className="container__label" htmlFor="email">
+          Email:
+        </label>
+        <input
+          className="container__input"
+          type="email"
+          id="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <label className="container__label" htmlFor="password">
+          Password:
+        </label>
+        <input
+          className="container__input"
+          type="password"
+          id="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <label className="container__label" htmlFor="isAdmin">
+          Admin?
+        </label>
+        <input
+          className="container__checkbox"
+          type="checkbox"
+          id="isAdmin"
+          onChange={handleIsAdminChange}
+        />
+        {adminChecked && (
+          <>
+            <label className="container__label" htmlFor="adminPassword">
+              Admin password
+            </label>
+            <input
+              className="container__input"
+              type="password"
+              id="adminPassword"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+            />
+          </>
+        )}
+        <button className="container__button" onClick={handleButtonClick}>
+          Submit
+        </button>
+      </div>
+    </>
+  );
 }
-
-Registration.contextType = userContext;
 
 export default Registration;

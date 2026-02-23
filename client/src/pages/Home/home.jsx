@@ -1,48 +1,50 @@
 import "./home.css";
-import React, { Component } from "react";
+import React, { useState, useEffect } from "react";
 import Filters from "../../components/Filters/filters";
 import GameList from "../../components/GameList/gameList";
+import { API_URL } from "../../config";
 
-class Home extends Component {
-  state = { games: [], loading: true };
+function Home() {
+  const [games, setGames] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  updateGamesList = (games) => {
-    this.setState({ games });
+  const updateGamesList = (games) => {
+    setGames(games);
   };
 
-  loadAllGames = () => {
-    fetch("http://localhost:3000/games")
+  const loadAllGames = () => {
+    fetch(`${API_URL}/games`)
       .then((res) => {
         res.json().then((games) => {
-          this.setState({ games, loading: false });
+          setGames(games);
+          setLoading(false);
         });
       })
       .catch((err) => console.log(err));
   };
 
-  componentDidMount() {
-    this.loadAllGames();
-  }
+  useEffect(() => {
+    loadAllGames();
+  }, []);
 
-  render() {
-    document.title = "Game World";
-    return (
-      <>
-        <h1 className="home__head-line">CATALOG</h1>
-        <div className="home__cols-wrapper">
-          <Filters
-            updateGamesList={this.updateGamesList}
-            loadAllGames={this.loadAllGames}
-          />
-          <GameList
-            loading={this.state.loading}
-            games={this.state.games}
-            updateGamesList={this.updateGamesList}
-          />
-        </div>
-      </>
-    );
-  }
+  document.title = "Game World";
+
+  return (
+    <>
+      <h1 className="home__head-line">CATALOG</h1>
+      <div className="home__cols-wrapper">
+        <Filters
+          updateGamesList={updateGamesList}
+          loadAllGames={loadAllGames}
+        />
+        <GameList
+          loading={loading}
+          games={games}
+          updateGamesList={updateGamesList}
+        />
+      </div>
+    </>
+  );
 }
 
 export default Home;
